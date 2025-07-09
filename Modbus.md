@@ -29,6 +29,23 @@
             //功能码10
             Write03s = 0x10//写多个寄存器
         }
+/// <summary>
+/// 数据类型枚举
+/// </summary>
+public enum DataType
+{
+	ByteArray,  // byte[]
+	Bool,       // bool
+	Int16,      // short
+	UInt16,     // ushort
+	Int32,      // int
+	UInt32,     // uint
+	Float,      // float
+	Double,     // double
+	Int64,      // long
+	UInt64,     // ulong
+	HexString   // 16进制字符串
+}
         public static byte[] CRC16(byte[] data)
         {
             int len = data.Length;
@@ -92,6 +109,7 @@
 
             return temp.ToArray();
         }
+
         public static bool RTUParseReadResponse(byte[] response, out byte[] data)
         {
             //站地址	功能码	数据字节数	数据	CRC16校验码
