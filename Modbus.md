@@ -481,7 +481,11 @@ class Modbus
 	private const ushort ProtocolIdentifier = 0x0000;
 
 	// 事务处理标识符
-	private static ushort transactionId = 0;
+	private static int transactionId = 0;
+        private static ushort GetTransactionId()
+       {
+           return (ushort)(Interlocked.Increment(ref transactionId) & 0xFFFF);//0~65535
+       }
 
 	/// <summary>
 	/// 构建TCP读取请求报文
@@ -706,14 +710,18 @@ class Modbus
 	/// </summary>
 	private static byte[] BuildTCPFrame(byte[] pdu)
 	{
-		if (transactionId == ushort.MaxValue)
-		{
-			transactionId = 0;
-		}
+		// 获取事务处理标识符
+		ushort id = GetTransactionId();
+
 		byte[] mbapHeader = new byte[6];
 
-		// 将事务处理标识符转换为字节数组并复制到MBAP头部的前两个字节
-		BitConverter.GetBytes(++transactionId).CopyTo(mbapHeader, 0);
+		// 事务处理标识符（2字节，大端序）
+		byte[] idBytes = BitConverter.GetBytes(id);
+
+		if (BitConverter.IsLittleEndian)
+		  Array.Reverse(idBytes);
+		// 将事务处理标识符复制到MBAP头部的前两个字节
+		idBytes.CopyTo(mbapHeader, 0);
 
 		// 固定协议标识符为0x0000，并将其复制到MBAP头部的第三个和第四个字节
 		BitConverter.GetBytes(ProtocolIdentifier).CopyTo(mbapHeader, 2);
