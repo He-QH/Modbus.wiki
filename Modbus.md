@@ -508,10 +508,10 @@ class Modbus
 			throw new ArgumentException("响应信息太短，无法成为有效的Modbus TCP响应。");
 
 		// 检查事务处理标识符、协议标识符以及长度字段
-		ushort transactionId = BitConverter.ToUInt16(response, 0);
+		ushort responseTransactionId= BitConverter.ToUInt16(response, 0);
 		if (BitConverter.IsLittleEndian)
 		{
-			transactionId = (ushort)((response[0] << 8) | response[1]);
+			responseTransactionId= (ushort)((response[0] << 8) | response[1]);
 		}
 
 		ushort protocolId = BitConverter.ToUInt16(response, 2);
